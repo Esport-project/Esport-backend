@@ -4,7 +4,6 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class UserResource extends JsonResource
 {
@@ -19,7 +18,7 @@ class UserResource extends JsonResource
             'roles' => method_exists($user, 'getRoleNames')
                 ? $user->getRoleNames()->values()->all()
                 : array_values((array) ($user->role ?? 'user')),
-            'avatar_url' => $user->avatar_path ? Storage::url($user->avatar_path) : null,
+            'avatar_url' => $user->avatar,
             'has_discord' => ! empty($user->discord_id),
             'captain_of_team_ids' => method_exists($user, 'captainedTeams')
                 ? $user->captainedTeams()->pluck('id')->all()

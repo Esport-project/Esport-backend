@@ -4,66 +4,71 @@ namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Laravel\Socialite\Facades\Socialite;
-use Symfony\Component\HttpFoundation\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Exception;
+use Laravel\Socialite\Facades\Socialite;
+use Throwable;
 
 class DiscordController extends Controller
 {
-    /**
-     * Redirecting the user to the Discord login page
-     */
+
     public function redirectToDiscord(): RedirectResponse
     {
-       /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
-        $driver = Socialite::driver('discord');
-        
-        return $driver->stateless()
-            ->redirectUrl(config('services.discord.redirect'))
-            ->redirect();
+        return Socialite::driver('discord')->redirect();
     }
 
-    /**
-     * Callback from Discord after login confirmation
-     */
-    public function handleDiscordCallback(): JsonResponse
+
+    public function handleDiscordCallback(Request $request): RedirectResponse
     {
+        $frontend = rtrim(config('app.frontend_url'), '/');
+
         try {
-            /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
-            $driver = Socialite::driver('discord');
+            $discordUser = Socialite::driver('discord')->user();
+        } catch (Throwable $e) {
+            Log::warning('Discord login failed', ['message' => $e->getMessage()]);
 
-            $discordUser = $driver->stateless()
-                ->redirectUrl(config('services.discord.redirect'))
-                ->user();
-
-    
-            $user = User::updateOrCreate(
-                ['discord_id' => $discordUser->getId()],
-                [
-                    'name' => $discordUser->getName() ?? $discordUser->getNickname(),
-                    'email' => $discordUser->getEmail(),
-                    'avatar' => $discordUser->getAvatar(),
-                    'password' => bcrypt(Str::random(24)),
-                ]
-            );
-
-        
-            $token = $user->createToken('discord-auth-token')->plainTextToken;
-
-            return response()->json([
-                'message' => 'Successfully authenticated via Discord',
-                'user' => $user,
-                'token' => $token,
-            ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'error' => 'Failed to authenticate via Discord',
-                'details' => $e->getMessage(),
-            ], 400);
+            return redirect("{$frontend}/logowanie?error=discord");
         }
+
+        $discordId = (string) $discordUser->getId();
+        $email = $discordUser->getEmail();
+        $emailVerified = (bool) ($discordUser->user['verified'] ?? false);
+
+        $user = User::where('discord_id', $discordId)->first();
+
+        if (! $user) {
+            if (! $email) {
+                return redirect("{$frontend}/logowanie?error=discord");
+            }
+
+            $user = User::where('email', $email)->first();
+
+            if ($user && ! $emailVerified) {
+                return redirect("{$frontend}/logowanie?error=discord");
+            }
+        }
+
+        if ($user) {
+            $user->update([
+                'discord_id' => $discordId,
+                'avatar' => $discordUser->getAvatar(),
+            ]);
+        } else {
+            $user = User::create([
+                'name' => $discordUser->getName() ?? $discordUser->getNickname() ?? 'Discord user',
+                'email' => $email,
+                'discord_id' => $discordId,
+                'avatar' => $discordUser->getAvatar(),
+                'password' => Str::random(32),
+            ]);
+        }
+
+        Auth::guard('web')->login($user);
+        $request->session()->regenerate();
+
+        return redirect("{$frontend}/auth/callback");
     }
 }

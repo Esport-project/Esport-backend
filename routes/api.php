@@ -8,10 +8,6 @@ use App\Http\Controllers\Api\Auth\DiscordController;
 use App\Http\Controllers\Api\TeamController;
 
 
-Route::get('/statusTEST', function () {
-    return response()->json(['status' => 'Backend is working!']);
-});
-
 
 Route::middleware('web')->prefix('auth')->group(function () {
 
