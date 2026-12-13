@@ -5,7 +5,6 @@ use App\Http\Resources\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\DiscordController;
-use App\Http\Controllers\Api\TeamController;
 
 
 
@@ -21,8 +20,5 @@ Route::middleware('web')->prefix('auth')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', fn (Request $request) => UserResource::make($request->user()));
-    
-    Route::post('/teams', [TeamController::class, 'store']);
-    Route::post('/teams/{team}/invitations', [TeamController::class, 'invite']);
+    Route::get('/user', fn (Request $request) => UserResource::make($request->user()));   
 });
