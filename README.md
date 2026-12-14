@@ -5,7 +5,7 @@ REST API for the esports leagues and tournaments platform. A team project built 
 Related:
 
 - project documentation: [docs](docs/README.md)
-- frontend: https://github.com/Mallinowo/Esport-frontend
+- frontend: https://github.com/Esport-project/Esport-frontend
 
 ## Interface design
 
@@ -38,7 +38,7 @@ Figma (comments enabled): https://www.figma.com/design/CGoSyApn2FSrY2Xm8pGTCH/Es
 Requirements: Docker and Docker Compose.
 
 ```bash
-git clone https://github.com/Mallinowo/Esport-backend.git
+git clone https://github.com/Esport-project/Esport-backend.git
 cd Esport-backend
 cp .env.example .env
 docker compose up -d

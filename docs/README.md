@@ -40,14 +40,14 @@ Figma (comments enabled): https://www.figma.com/design/CGoSyApn2FSrY2Xm8pGTCH/Es
 
 | Repository | Contents |
 |---|---|
-| [Esport-frontend](https://github.com/Mallinowo/Esport-frontend) | Vue application and Storybook component library |
-| [Esport-backend](https://github.com/Mallinowo/Esport-backend) | Laravel REST API, OpenAPI specification, Docker Compose, project documentation (`docs`) |
+| [Esport-frontend](https://github.com/Esport-project/Esport-frontend) | Vue application and Storybook component library |
+| [Esport-backend](https://github.com/Esport-project/Esport-backend) | Laravel REST API, OpenAPI specification, Docker Compose, project documentation (`docs`) |
 
 The frontend and the backend communicate only through the REST API and WebSocket. The API types and client in the frontend are generated from the OpenAPI specification produced by the backend.
 
 ## Running locally
 
-Setup instructions are in the README of each repository: [backend](../README.md) first, then [frontend](https://github.com/Mallinowo/Esport-frontend#readme).
+Setup instructions are in the README of each repository: [backend](../README.md) first, then [frontend](https://github.com/Esport-project/Esport-frontend#readme).
 
 ## Documentation
 
