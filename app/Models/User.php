@@ -27,13 +27,13 @@ class User extends Authenticatable
 
     public function captainedTeams(): HasMany
     {
-        return $this->hasMany(Team::class, 'user_id');
+        return $this->hasMany(Team::class, 'captain_id');
     }
 
     public function teams(): BelongsToMany
     {
-        return $this->belongsToMany(Team::class, 'team_users', 'user_id', 'team_id')
-            ->withPivot('role')
-            ->withTimestamps();
+        return $this->belongsToMany(Team::class, 'team_members')
+        ->withPivot('role')
+        ->withTimestamps();
     }
 }

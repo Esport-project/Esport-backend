@@ -11,12 +11,11 @@ return new class extends Migration
     {
         Schema::create('teams', function (Blueprint $table) {
             $table->id();
-        $table->string('name')->unique();
-        $table->string('slug')->unique();
-        $table->string('tag', 10)->unique();
-        $table->string('logo_url')->nullable();
-        $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-        $table->timestamps();
+            $table->string('name')->unique();
+            $table->string('short_name', 10)->unique();
+            $table->string('logo')->nullable();
+            $table->foreignId('captain_id')->constrained('users')->cascadeOnDelete();            
+            $table->timestamps();
         });
     }
 
