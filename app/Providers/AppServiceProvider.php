@@ -2,11 +2,15 @@
 
 namespace App\Providers;
 
-use Laravel\Socialite\Facades\Socialite;
+use App\Models\User;
+use Dedoc\Scramble\Scramble;
+use Dedoc\Scramble\Support\Generator\OpenApi;
+use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Illuminate\Support\Facades\Event;
-use SocialiteProviders\Manager\SocialiteWasCalled;
-use SocialiteProviders\Discord\DiscordExtendSocialite;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use SocialiteProviders\Discord\DiscordExtendSocialite;
+use SocialiteProviders\Manager\SocialiteWasCalled;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,11 +20,14 @@ class AppServiceProvider extends ServiceProvider
         
     }
 
-    public function boot(): void
+     public function boot(): void
     {
-     Event::listen(
-            SocialiteWasCalled::class,
-            DiscordExtendSocialite::class . '@handle'
-        );
+        Event::listen(SocialiteWasCalled::class, DiscordExtendSocialite::class.'@handle');
+
+        Gate::define('viewApiDocs', fn (?User $user) => (bool) config('scramble.public'));
+
+        Scramble::configure()->withDocumentTransformers(function (OpenApi $openApi) {
+            $openApi->secure(SecurityScheme::apiKey('cookie', config('session.cookie')));
+        });
     }
 }
