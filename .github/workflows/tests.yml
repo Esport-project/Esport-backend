@@ -6,14 +6,43 @@ on:
   pull_request:
 
 jobs:
-  phpunit:
+  pint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
-          extensions: pdo_pgsql, sqlite3
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/pint --test
+
+  phpunit:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: esport_test
+          POSTGRES_USER: esport
+          POSTGRES_PASSWORD: esport
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U esport -d esport_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: esport
+      DB_PASSWORD: esport
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env
       - run: php artisan key:generate
