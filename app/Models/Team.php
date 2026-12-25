@@ -26,6 +26,13 @@ class Team extends Model
             ->withTimestamps();
     }
 
+    public function competitions(): BelongsToMany
+    {
+        return $this->belongsToMany(Competition::class, 'competition_teams')
+            ->withPivot('status')
+            ->withTimestamps();
+    }
+
     public function invitations(): HasMany
     {
         return $this->hasMany(TeamInvitation::class);
