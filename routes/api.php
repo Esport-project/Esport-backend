@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\DiscordController;
 use App\Http\Controllers\Api\TeamController;
+use App\Http\Controllers\Api\InvitationController;
+use App\Http\Controllers\Api\TeamInvitationController;
 
 
 Route::middleware('web')->prefix('auth')->group(function () {
@@ -24,4 +26,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/teams', [TeamController::class, 'store']);
     Route::get('/teams/{team}', [TeamController::class, 'show']);
+    Route::post('/teams/{team}/invitations', [TeamInvitationController::class, 'store']);
+    
+    Route::get('/invitations', [InvitationController::class, 'index']);
+    Route::post('/invitations/{invitation}/accept', [InvitationController::class, 'accept']);
+    Route::post('/invitations/{invitation}/decline', [InvitationController::class, 'decline']);
 });
