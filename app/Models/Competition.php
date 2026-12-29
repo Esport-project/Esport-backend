@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 
 class Competition extends Model
 {
@@ -50,5 +51,27 @@ class Competition extends Model
     public function competitionTeams(): HasMany
     {
         return $this->hasMany(CompetitionTeam::class);
+    }
+    
+    public function matches(): HasMany
+    {
+        return $this->hasMany(GameMatch::class);
+    }
+
+    public function scopeAwaitingLeagueSchedule(Builder $query): Builder
+    {
+        return $query
+            ->where('format', CompetitionFormat::League->value)
+            ->where('status', CompetitionStatus::RegistrationOpen->value)
+            ->where('registration_ends_at', '<=', now())
+            ->whereDoesntHave('matches');
+    }
+
+    public function registeredTeamIds(): array
+    {
+        return $this->competitionTeams()
+            ->where('status', '!=', 'rejected')
+            ->pluck('team_id')
+            ->all();
     }
 }
