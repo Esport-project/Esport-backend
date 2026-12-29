@@ -58,10 +58,9 @@ class Competition extends Model
         return $this->hasMany(GameMatch::class);
     }
 
-    public function scopeAwaitingLeagueSchedule(Builder $query): Builder
+    public function scopeAwaitingSchedule(Builder $query): Builder
     {
         return $query
-            ->where('format', CompetitionFormat::League->value)
             ->where('status', CompetitionStatus::RegistrationOpen->value)
             ->where('registration_ends_at', '<=', now())
             ->whereDoesntHave('matches');
